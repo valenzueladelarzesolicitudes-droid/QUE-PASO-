@@ -19,13 +19,17 @@
 </script>
 <link rel="stylesheet" href="./calendar.css?v=3">
 <link rel="stylesheet" href="./supplier-control.css">
-</head>
+<style>
+:root:not([data-theme="dark"]){--canvas:#f1f5f9;--surface:#fff;--soft:#f8fafc;--hover:#eaf1f8;--ink:#15283e;--muted:#526579;--line:#dce5ee;--accent:#154c79;--accent-hover:#103c60;--accent-soft:#e5f0fa;--accent-text:#154c79;--focus:#247db2;--shadow:0 6px 22px #18354b09}
+:root[data-theme="dark"]{--canvas:#101a27;--surface:#182638;--soft:#1e3044;--hover:#294157;--ink:#edf4fc;--muted:#b3c3d5;--line:#34465b;--accent:#80c5f2;--accent-hover:#a9dbfb;--accent-ink:#10283c;--accent-soft:#223d55;--accent-text:#a9dbfb;--focus:#80c5f2}
+.header-inner,main{width:min(100% - 2rem,90rem)}.app-header{background:#102b48;color:white}.app-header .theme-switch{color:#e1ebf7}.app-header .primary{background:#d9edff;color:#102b48}.brand h1{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.035em}.brand-sub{font-size:.72rem;letter-spacing:.10em;text-transform:uppercase;color:#b5cee5}.workspace-hero{margin:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.workspace-hero p{font-size:.86rem;color:var(--muted);margin-top:4px}.workspace-hero h2{font-size:1.45rem}.workspace-shortcuts{display:flex;gap:8px;flex-wrap:wrap}.workspace-shortcuts a{padding:9px 13px;border:1px solid var(--line);background:var(--surface);border-radius:9px;color:var(--accent-text);font-size:.84rem;font-weight:650;text-decoration:none}.workspace-shortcuts a:hover{background:var(--accent-soft)}.workspace-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:1rem}.workspace-stat{background:var(--surface);border:1px solid var(--line);padding:14px;border-radius:12px;box-shadow:var(--shadow);text-align:left;font-weight:400}.workspace-stat small{display:block;color:var(--muted);font-size:.79rem}.workspace-stat strong{display:block;font-size:1.65rem;font-weight:750;margin-top:4px}.workspace-stat:hover:enabled{border-color:var(--focus)}.panel{border-radius:14px}.day{border-radius:8px}.app-nav{gap:8px;flex-wrap:wrap}.app-nav button{border:1px solid var(--line)}.app-nav button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}.overdue-list{margin-top:1rem}.overdue-list:focus{outline:2px solid var(--focus)}@media(max-width:640px){.workspace-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.workspace-stat{padding:10px}.workspace-stat strong{font-size:1.35rem}.workspace-hero{align-items:flex-start}.brand-sub{display:none}}
+</style></head>
 <body>
 <header class="app-header">
   <div class="header-inner">
     <div class="brand">
       <img class="brand-mark" src="./assets/logo.png" width="96" height="96" alt="">
-      <h1>Mi calendario</h1>
+      <div><h1>¿Qué pasó?</h1><div class="brand-sub">Marketing workspace · 2.0</div></div>
     </div>
     <div class="header-actions">
       <button class="theme-switch" id="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro">
@@ -53,7 +57,7 @@
     <button type="button" id="suppliers-nav" aria-controls="suppliers-view" aria-pressed="false">Proveedores y facturas</button>
     <button type="button" onclick="location.href='./performance.html'">Performance Digital</button>
   </nav>
-  <div class="workspace" id="calendar-view">
+  <div id="calendar-view"><div class="workspace-hero"><div><h2>Tu espacio de trabajo</h2><p>Organiza actividades, proveedores y gestión de marketing.</p></div><div class="workspace-shortcuts"><a href="./performance.html">Ver performance</a><a href="./performance.html#plan">Plan de medios</a></div></div><div class="workspace-stats" aria-label="Resumen de actividades"><button type="button" class="workspace-stat" data-jump="entries"><small>Hoy · sin completar</small><strong id="stat-today">0</strong></button><button type="button" class="workspace-stat" data-jump="overdue"><small>Tareas vencidas</small><strong id="stat-overdue">0</strong></button><button type="button" class="workspace-stat" data-jump="agenda"><small>Próximas actividades</small><strong id="stat-next">0</strong></button><button type="button" class="workspace-stat" data-jump="completed"><small>Completadas del mes</small><strong id="stat-done">0</strong></button></div><div class="workspace">
     <section class="panel calendar-panel" aria-labelledby="month">
       <div class="toolbar">
         <h2 id="month" class="month" aria-live="polite"></h2>
@@ -80,7 +84,7 @@
         <div id="completed"></div>
       </section>
     </div>
-  </div>
+  </div><section class="panel agenda-panel overdue-list" id="overdue" tabindex="-1"><div class="panel-heading"><h2>Tareas vencidas</h2><span id="overdue-count" class="counter" hidden></span></div><div id="overdue-items"></div></section></div>
   <section id="suppliers-view" aria-labelledby="suppliers-title" hidden>
     <header class="supplier-header">
       <h2 id="suppliers-title">Proveedores, OC y facturas</h2>
@@ -573,8 +577,15 @@ function render(focusDay = false) {
     .sort((a, b) => b.date.localeCompare(a.date));
   countLabel('completed-count', completed.length);
   renderList('completed', completed, 'Todavía no hay pendientes completados.', true);
+  const overdue = items.filter(item => item.type === 'task' && !item.done && item.date < now).sort((a,b)=>a.date.localeCompare(b.date));
+  byId('stat-today').textContent = items.filter(item=>!item.done&&item.date===now).length;
+  byId('stat-overdue').textContent = overdue.length;
+  byId('stat-next').textContent = upcoming.length;
+  byId('stat-done').textContent = completed.filter(item=>item.date.slice(0,7)===now.slice(0,7)).length;
+  countLabel('overdue-count',overdue.length);renderList('overdue-items',overdue,'No tienes tareas vencidas.',true);
 }
 
+document.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.jump==='entries'){visibleMonth=new Date();selected=dateKey(visibleMonth);render()}const dest=byId(button.dataset.jump);dest.scrollIntoView({behavior:'smooth',block:'center'});if(button.dataset.jump==='overdue')dest.focus({preventScroll:true})}));
 const dayOffsets = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7};
 byId('days').addEventListener('keydown', event => {
   const day = event.target.closest('[data-date]');
