@@ -55,9 +55,9 @@
   <nav class="app-nav" aria-label="Secciones de Mi calendario">
     <button type="button" id="calendar-nav" aria-controls="calendar-view" aria-pressed="true">Calendario</button>
     <button type="button" id="suppliers-nav" aria-controls="suppliers-view" aria-pressed="false">Proveedores y facturas</button>
-    <button type="button" onclick="location.href='./performance.html'">Performance Digital</button>
+    <button type="button" id="performance-nav" aria-controls="performance-view" aria-pressed="false">Performance Digital</button>
   </nav>
-  <div id="calendar-view"><div class="workspace-hero"><div><h2>Tu espacio de trabajo</h2><p>Organiza actividades, proveedores y gestión de marketing.</p></div><div class="workspace-shortcuts"><a href="./performance.html">Ver performance</a><a href="./performance.html#plan">Plan de medios</a></div></div><div class="workspace-stats" aria-label="Resumen de actividades"><button type="button" class="workspace-stat" data-jump="entries"><small>Hoy · sin completar</small><strong id="stat-today">0</strong></button><button type="button" class="workspace-stat" data-jump="overdue"><small>Tareas vencidas</small><strong id="stat-overdue">0</strong></button><button type="button" class="workspace-stat" data-jump="agenda"><small>Próximas actividades</small><strong id="stat-next">0</strong></button><button type="button" class="workspace-stat" data-jump="completed"><small>Completadas del mes</small><strong id="stat-done">0</strong></button></div><div class="workspace">
+  <div id="calendar-view"><div class="workspace-hero"><div><h2>Tu espacio de trabajo</h2><p>Organiza actividades, proveedores y gestión de marketing.</p></div><div class="workspace-shortcuts"><a href="#performance" data-performance="resultados">Ver performance</a><a href="#plan" data-performance="plan">Plan de medios</a></div></div><div class="workspace-stats" aria-label="Resumen de actividades"><button type="button" class="workspace-stat" data-jump="entries"><small>Hoy · sin completar</small><strong id="stat-today">0</strong></button><button type="button" class="workspace-stat" data-jump="overdue"><small>Tareas vencidas</small><strong id="stat-overdue">0</strong></button><button type="button" class="workspace-stat" data-jump="agenda"><small>Próximas actividades</small><strong id="stat-next">0</strong></button><button type="button" class="workspace-stat" data-jump="completed"><small>Completadas del mes</small><strong id="stat-done">0</strong></button></div><div class="workspace">
     <section class="panel calendar-panel" aria-labelledby="month">
       <div class="toolbar">
         <h2 id="month" class="month" aria-live="polite"></h2>
@@ -112,7 +112,7 @@
       </div>
     </div>
   </section>
-</main>
+<section id="performance-view" hidden aria-label="Performance Digital"><div class="workspace-hero"><div><h2>Performance Digital</h2><p>Planificación, inversión y resultados publicitarios por marca.</p></div></div><iframe id="performance-frame" title="Centro de marketing" style="width:100%;height:900px;border:0;display:block" data-src="./performance.html?v=4#plan"></iframe></section></main>
 <dialog id="editor" aria-labelledby="editor-title">
   <form id="form">
     <h2 id="editor-title">Agregar al calendario</h2>
@@ -799,5 +799,12 @@ if (window.connectCalendar) {
 }
 render();
 </script>
-</body>
+<script>
+(()=>{const get=id=>document.getElementById(id), frame=get('performance-frame'), view=get('performance-view'), nav=get('performance-nav'), cal=get('calendar-nav'), supp=get('suppliers-nav'), calview=get('calendar-view'), suppview=get('suppliers-view'), add=get('add');let active=false, mode='plan';const originalCal=cal.onclick,originalSupp=supp.onclick;
+function leave(){if(!active)return;active=false;view.hidden=true;nav.setAttribute('aria-pressed','false')}
+function open(next='plan'){mode=next;active=true;calview.hidden=true;suppview.hidden=true;add.hidden=true;view.hidden=false;cal.setAttribute('aria-pressed','false');supp.setAttribute('aria-pressed','false');nav.setAttribute('aria-pressed','true');if(!frame.getAttribute('src'))frame.src='./performance.html?v=4#'+mode;else{try{frame.contentWindow.vdShowPerformance?.(mode);frame.contentWindow.vdResize?.()}catch{}}}
+cal.onclick=function(e){leave();originalCal?.call(this,e);calview.hidden=false;suppview.hidden=true;add.hidden=false;cal.setAttribute('aria-pressed','true');supp.setAttribute('aria-pressed','false')};
+supp.onclick=function(e){leave();originalSupp?.call(this,e);calview.hidden=true;suppview.hidden=false;add.hidden=true;cal.setAttribute('aria-pressed','false');supp.setAttribute('aria-pressed','true')};
+nav.onclick=()=>open('plan');document.querySelectorAll('[data-performance]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open(a.dataset.performance)}));frame.addEventListener('load',()=>{try{frame.contentWindow.vdShowPerformance?.(mode);frame.contentWindow.vdResize?.()}catch{}});if(location.hash==='#plan'||location.hash==='#performance')open(location.hash==='#plan'?'plan':'resultados')})();
+</script></body>
 </html>
